@@ -12,15 +12,21 @@ import {
   FileDown,
   Instagram,
   Linkedin,
+  LoaderCircle,
   Menu,
   Pause,
   Play,
   RotateCcw,
-  Send,
   X,
   Youtube,
 } from 'lucide-react';
 import { LegalPage, type LegalRoute } from './LegalPages';
+
+/**
+ * URL della Web App di Google Apps Script (/exec) per la lista d'attesa.
+ * Incolla qui l'URL ottenuto dopo il deploy della Web App.
+ */
+const WAITLIST_ENDPOINT = '';
 
 const SPARK_CONFIG = {
   sparkColor: '#F0F6FC',
@@ -45,49 +51,117 @@ const pathSlashTitle = 'M 256 12 L 244 100';
 const valImg = '/assets/Valentina-BIrzog3g.webp';
 const gabImg = '/assets/Gabriele-dC9VqZ5B.PNG';
 
-const UPCOMING_LOOPS = [
+const PHOTO_CONVEGNO_ANSIA =
+  '/assets/aistudio/1_Grande_-_Convegno_Gabri_ansia_729d2ef7.jpg';
+const PHOTO_WORKSHOP_MOVIMENTO =
+  '/assets/aistudio/2_Grande_-_Workshop_movimento_c5f2fa41.jpg';
+const PHOTO_CONVEGNO_VALE_GABRI =
+  '/assets/aistudio/3_Galleria_-_Convegno_Valentina_e_Gabri_Fondazione_Friuli_2d209ccd.jpg';
+const PHOTO_CONVEGNO_PROGETTISTA =
+  '/assets/aistudio/4_Galleria_-_Convegno_Una_progettista_1cdeda39.jpg';
+const PHOTO_WORKSHOP_GRUPPO =
+  '/assets/aistudio/5_Galleria_-_Workshop_Ti_conosci_davvero_82e8cb83.jpg';
+const PHOTO_WORKSHOP_POSTIT =
+  '/assets/aistudio/6_Galleria_-_Workshop_post-it_d9b89ac1.jpg';
+
+interface EditionPhoto {
+  src: string;
+  alt: string;
+  objectPosition?: string;
+}
+
+/**
+ * Foto delle prime edizioni (Convegno in Fondazione Friuli e Workshop).
+ */
+const EDITION_PHOTOS: EditionPhoto[] = [
   {
-    date: '1 Dicembre',
-    format: 'Online su YouTube',
-    title: 'Webinar gratuito online su YouTube',
-    href: 'https://luma.com/i9b5nz0f',
+    src: PHOTO_CONVEGNO_VALE_GABRI,
+    alt: 'Convegno in Fondazione Friuli: Valentina Palazzo e Gabriele Papparella davanti alla platea',
+    objectPosition: 'object-[50%_55%]',
   },
   {
-    date: '13 Dicembre',
-    format: 'In presenza',
-    title: 'Workshop full day in presenza',
-    href: 'https://luma.com/8zesa7cn',
+    src: PHOTO_CONVEGNO_PROGETTISTA,
+    alt: 'Convegno in Fondazione Friuli: progettazione delle abitudini e lavoro con la platea',
+    objectPosition: 'object-center',
+  },
+  {
+    src: PHOTO_WORKSHOP_GRUPPO,
+    alt: 'Workshop LO/OP: lavoro in piccolo gruppo con Valentina Palazzo',
+    objectPosition: 'object-center',
+  },
+  {
+    src: PHOTO_WORKSHOP_POSTIT,
+    alt: 'Workshop LO/OP: mappatura delle abitudini con i post-it al tavolo di lavoro',
+    objectPosition: 'object-center',
   },
 ];
 
-const INSTAGRAM_POSTS = [
+interface Testimonial {
+  quote: string;
+  name: string;
+  role: string;
+}
+
+/**
+ * Testimonianze dalle prime edizioni.
+ * Finché questo array è vuoto, il blocco testimonianze resta nascosto.
+ * Per attivarle, aggiungi 2-3 oggetti nel formato:
+ * {
+ *   quote: 'Testo della testimonianza...',
+ *   name: 'Nome Cognome',
+ *   role: 'Professione / Ruolo',
+ * }
+ */
+const TESTIMONIALS: Testimonial[] = [];
+
+const THREE_WAYS = [
   {
-    url: 'https://www.instagram.com/imvalentinapalazzo/p/DbdM0R8Dg4O/',
-    author: '@imvalentinapalazzo',
-    type: 'Post',
-    label: 'Abitudini, automatismi e cambio di comportamento',
+    mode: 'Online',
+    title: 'Mentorship',
+    description: 'Con Valentina, con Gabriele o con entrambi.',
   },
   {
-    url: 'https://www.instagram.com/gabripapparella/reel/DfmubtqNExU/',
-    author: '@gabripapparella',
-    type: 'Reel',
-    label: 'Respirazione funzionale e controllo del sistema nervoso',
+    mode: 'In presenza',
+    title: 'Eventi di un giorno',
+    description: 'Una giornata intensa di teoria e pratica.',
   },
   {
-    url: 'https://www.instagram.com/imvalentinapalazzo/reel/DfaQhWnOwRT/',
-    author: '@imvalentinapalazzo',
-    type: 'Reel',
-    label: 'Come progettare routine quotidiane sostenibili',
-  },
-  {
-    url: 'https://www.instagram.com/p/Dbuv5kYDnpo/?img_index=1',
-    author: 'Instagram',
-    type: 'Post',
-    label: 'Approfondimento su behaviour change e respiro',
+    mode: 'In residenza',
+    title: 'Ritiri di un weekend',
+    description: 'Due giorni da dedicare alla propria salute.',
   },
 ];
 
-function BreathingSection() {
+const WAITLIST_INTERESTS = [
+  'Workshop di un giorno a Milano',
+  'Ritiro di un weekend',
+  'Mentorship online',
+  'LO/OP per la mia azienda',
+] as const;
+
+interface InstagramLink {
+  title: string;
+  profile: string;
+  url: string;
+}
+
+/**
+ * Link reali a post e reel Instagram.
+ * Finché questo array è vuoto, l'intera sezione Instagram resta nascosta.
+ * Esempio di voci da inserire:
+ * {
+ *   title: 'Titolo del contenuto',
+ *   profile: '@imvalentinapalazzo',
+ *   url: 'https://www.instagram.com/...',
+ * }
+ */
+const INSTAGRAM_LINKS: InstagramLink[] = [];
+
+function BreathingSection({
+  onNavigate,
+}: {
+  onNavigate: (target: string) => void;
+}) {
   const [isRunning, setIsRunning] = useState(true);
   const [time, setTime] = useState(0); // in seconds, 0 to 10
   const [cycles, setCycles] = useState(0);
@@ -137,7 +211,7 @@ function BreathingSection() {
   return (
     <section
       id="provalo-adesso"
-      className="py-20 md:py-28 px-5 sm:px-8 relative overflow-hidden"
+      className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8 relative overflow-hidden"
     >
       <div className="max-w-4xl mx-auto flex flex-col items-center text-center">
         {/* Title */}
@@ -153,8 +227,9 @@ function BreathingSection() {
             attiva il nervo vago, invia al cervello il segnale biologico per
             uscire dal pilota automatico e fa{' '}
             <strong className="font-bold text-white">altre due cose</strong>{' '}
-            molto importanti. Vuoi scoprirle? Ne parliamo nei nostri{' '}
-            <strong className="font-bold text-white">webinar gratuiti</strong>
+            molto importanti. Vuoi scoprirle? Entra in lista d'attesa: te le
+            spieghiamo e ti mandiamo la pagina del workbook sul loop delle
+            abitudini.
           </p>
         </div>
 
@@ -322,10 +397,23 @@ function BreathingSection() {
           </button>
 
           {cycles > 0 && (
-            <span className="text-xs font-mono text-white/50 pl-2">
+            <span className="text-xs font-mono text-white/50 pl-2 tabular-nums">
               Cicli: {cycles}
             </span>
           )}
+        </div>
+
+        <div className="mt-8">
+          <a
+            href="#lista"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('#lista');
+            }}
+            className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white text-black font-medium text-sm tracking-wide border-2 border-white hover:bg-transparent hover:text-white transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+          >
+            Mandamele
+          </a>
         </div>
       </div>
     </section>
@@ -337,17 +425,32 @@ export default function App() {
   const [arcPath, setArcPath] = useState('');
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [formData, setFormData] = useState({
+
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  // Stato della lista d'attesa (#lista)
+  const [waitlistSource] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'diretto';
+    const src = new URLSearchParams(window.location.search).get('src')?.trim();
+    return src || 'diretto';
+  });
+  const [waitlistData, setWaitlistData] = useState({
     nome: '',
     email: '',
-    messaggio: '',
+    whatsapp: '',
+    interessi: [] as string[],
+    abitudine: '',
+    consenso: false,
   });
-  const [errors, setErrors] = useState<{
+  const [waitlistErrors, setWaitlistErrors] = useState<{
     nome?: string;
     email?: string;
+    consenso?: string;
   }>({});
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [waitlistStatus, setWaitlistStatus] = useState<
+    'idle' | 'submitting' | 'success' | 'error'
+  >('idle');
+  const [waitlistErrorMessage, setWaitlistErrorMessage] = useState('');
 
   const normalizeRoute = (pathname: string): '/' | LegalRoute => {
     const clean = pathname.replace(/\/+$/, '') || '/';
@@ -367,28 +470,54 @@ export default function App() {
       : '/'
   );
 
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  };
+
   useEffect(() => {
+    const handleHashOrLoad = () => {
+      const hash = window.location.hash;
+      if (hash && normalizeRoute(window.location.pathname) === '/') {
+        const id = decodeURIComponent(hash.slice(1));
+        requestAnimationFrame(() => {
+          setTimeout(() => scrollToSection(id), 80);
+        });
+      }
+    };
+
+    handleHashOrLoad();
+
     const handlePopState = () => {
       setCurrentRoute(normalizeRoute(window.location.pathname));
+      handleHashOrLoad();
     };
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('hashchange', handleHashOrLoad);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('hashchange', handleHashOrLoad);
+    };
   }, []);
 
   const navigate = (target: string) => {
     setMobileMenuOpen(false);
     if (target.startsWith('#')) {
       const id = target.slice(1);
+      const search = window.location.search || '';
       if (currentRoute !== '/') {
-        window.history.pushState({}, '', `/${target}`);
+        window.history.pushState({}, '', `/${search}${target}`);
         setCurrentRoute('/');
         requestAnimationFrame(() => {
-          setTimeout(() => {
-            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-          }, 40);
+          setTimeout(() => scrollToSection(id), 80);
         });
       } else {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        window.history.replaceState({}, '', `/${search}${target}`);
+        scrollToSection(id);
       }
       return;
     }
@@ -445,19 +574,6 @@ export default function App() {
     };
   }, []);
 
-  const buildMailtoUrl = () => {
-    const subject = `Richiesta informazioni LO/OP da ${formData.nome.trim()}`;
-    const body = [
-      `Nome e cognome: ${formData.nome.trim()}`,
-      `Email: ${formData.email.trim()}`,
-      '',
-      formData.messaggio.trim() || '(Nessun messaggio aggiuntivo)',
-    ].join('\n');
-    return `mailto:vale.palazzo@gmail.com?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
-  };
-
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText('vale.palazzo@gmail.com');
@@ -468,28 +584,104 @@ export default function App() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newErrors: { nome?: string; email?: string } = {};
+  const toggleWaitlistInterest = (interest: string) => {
+    setWaitlistData((prev) => {
+      const exists = prev.interessi.includes(interest);
+      return {
+        ...prev,
+        interessi: exists
+          ? prev.interessi.filter((item) => item !== interest)
+          : [...prev.interessi, interest],
+      };
+    });
+  };
 
-    if (!formData.nome.trim()) {
-      newErrors.nome = 'Inserisci nome e cognome';
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const newErrors: { nome?: string; email?: string; consenso?: string } = {};
+
+    if (!waitlistData.nome.trim()) {
+      newErrors.nome = 'Inserisci il tuo nome';
     }
 
-    if (!formData.email.trim()) {
+    if (!waitlistData.email.trim()) {
       newErrors.email = 'Inserisci la tua email';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(waitlistData.email.trim())) {
       newErrors.email = 'Inserisci un indirizzo email valido';
     }
 
+    if (!waitlistData.consenso) {
+      newErrors.consenso =
+        "Devi acconsentire per entrare nella lista d'attesa.";
+    }
+
     if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
+      setWaitlistErrors(newErrors);
       return;
     }
 
-    setErrors({});
-    window.location.href = buildMailtoUrl();
-    setIsSuccess(true);
+    setWaitlistErrors({});
+    setWaitlistErrorMessage('');
+
+    const endpoint = WAITLIST_ENDPOINT.trim();
+    if (!endpoint) {
+      setWaitlistStatus('error');
+      setWaitlistErrorMessage(
+        "L'iscrizione automatica non è ancora attiva. Puoi scriverci direttamente all'indirizzo qui sotto."
+      );
+      return;
+    }
+
+    setWaitlistStatus('submitting');
+
+    const payload = {
+      nome: waitlistData.nome.trim(),
+      email: waitlistData.email.trim(),
+      whatsapp: waitlistData.whatsapp.trim(),
+      interessi: waitlistData.interessi.join(', '),
+      abitudine: waitlistData.abitudine.trim(),
+      consenso: waitlistData.consenso,
+      submittedAt: new Date().toISOString(),
+      fonte: waitlistSource,
+    };
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const text = await response.text();
+      if (text) {
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed && parsed.ok === false) {
+            throw new Error(parsed.error || 'Errore server');
+          }
+        } catch (jsonErr) {
+          if (jsonErr instanceof Error && jsonErr.message !== 'Unexpected end of JSON input') {
+            // Se la risposta non è JSON valido ma HTTP 200 (es. redirect Apps Script), verifichiamo se contiene errori espliciti
+            if (text.toLowerCase().includes('"ok":false')) {
+              throw jsonErr;
+            }
+          }
+        }
+      }
+
+      setWaitlistStatus('success');
+    } catch {
+      setWaitlistStatus('error');
+      setWaitlistErrorMessage(
+        "Non siamo riusciti a registrare la richiesta. Riprova tra poco oppure scrivici direttamente all'indirizzo qui sotto."
+      );
+    }
   };
 
   return (
@@ -510,7 +702,7 @@ export default function App() {
 
           <nav
             aria-label="Navigazione principale"
-            className="hidden md:flex items-center gap-6 lg:gap-8 text-xs tracking-wide text-white/70"
+            className="hidden md:flex items-center gap-5 lg:gap-7 text-xs tracking-wide text-white/70"
           >
             <a
               href="/#cose"
@@ -518,7 +710,7 @@ export default function App() {
                 e.preventDefault();
                 navigate('#cose');
               }}
-              className="hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
             >
               Cos'è
             </a>
@@ -528,7 +720,7 @@ export default function App() {
                 e.preventDefault();
                 navigate('#perche');
               }}
-              className="hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
             >
               Perché
             </a>
@@ -538,17 +730,17 @@ export default function App() {
                 e.preventDefault();
                 navigate('#provalo-adesso');
               }}
-              className="hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
             >
               Provalo
             </a>
             <a
-              href="/#prossimi-loop"
+              href="/#prossimi"
               onClick={(e) => {
                 e.preventDefault();
-                navigate('#prossimi-loop');
+                navigate('#prossimi');
               }}
-              className="hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
             >
               Prossimi loop
             </a>
@@ -558,32 +750,32 @@ export default function App() {
                 e.preventDefault();
                 navigate('#chi-siamo');
               }}
-              className="hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
             >
               Chi siamo
             </a>
-            <a
-              href="/#brochure"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('#brochure');
-              }}
-              className="hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
-            >
-              Brochure
-            </a>
-          </nav>
-
-          <div className="hidden md:flex items-center gap-4 shrink-0">
             <a
               href="/#contatti"
               onClick={(e) => {
                 e.preventDefault();
                 navigate('#contatti');
               }}
-              className="text-xs font-medium px-5 py-2 rounded-full border border-white/70 text-white hover:bg-white hover:text-black transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-full px-2 py-1"
             >
               Contatti
+            </a>
+          </nav>
+
+          <div className="hidden md:flex items-center gap-4 shrink-0">
+            <a
+              href="/#lista"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('#lista');
+              }}
+              className="text-xs font-medium px-5 py-2 rounded-full border border-white/70 text-white hover:bg-white hover:text-black transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+            >
+              Lista d'attesa
             </a>
           </div>
 
@@ -641,10 +833,10 @@ export default function App() {
               Provalo
             </a>
             <a
-              href="/#prossimi-loop"
+              href="/#prossimi"
               onClick={(e) => {
                 e.preventDefault();
-                navigate('#prossimi-loop');
+                navigate('#prossimi');
               }}
               className="text-white/80 hover:text-white py-1"
             >
@@ -661,24 +853,24 @@ export default function App() {
               Chi siamo
             </a>
             <a
-              href="/#brochure"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('#brochure');
-              }}
-              className="text-white/80 hover:text-white py-1"
-            >
-              Brochure
-            </a>
-            <a
               href="/#contatti"
               onClick={(e) => {
                 e.preventDefault();
                 navigate('#contatti');
               }}
+              className="text-white/80 hover:text-white py-1"
+            >
+              Contatti
+            </a>
+            <a
+              href="/#lista"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('#lista');
+              }}
               className="inline-block text-center mt-2 px-6 py-3 rounded-full border border-white text-white hover:bg-white hover:text-black transition-all"
             >
-              Scrivici
+              Lista d'attesa
             </a>
           </nav>
         )}
@@ -847,16 +1039,21 @@ export default function App() {
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 w-full max-w-xl">
             <a
-              href="#brochure"
+              href="#lista"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('#lista');
+              }}
               className="px-8 py-3.5 bg-white text-black font-medium text-sm tracking-wide rounded-full border-2 border-white hover:bg-transparent hover:text-white transition-all duration-200 text-center whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
             >
-              Scarica la brochure
+              Entra in lista d'attesa
             </a>
             <a
-              href="#prossimi-loop"
+              href="/LO%20OP%20%C2%B7%20Brochure.pdf"
+              download="LO OP · Brochure.pdf"
               className="px-8 py-3.5 bg-transparent text-white font-medium text-sm tracking-wide rounded-full border border-white/35 hover:border-white hover:bg-white/5 transition-all duration-200 text-center whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
             >
-              Scopri i prossimi appuntamenti
+              Scarica la brochure
             </a>
           </div>
         </div>
@@ -889,7 +1086,7 @@ export default function App() {
       </div>
 
       {/* Cos'è Section */}
-      <section id="cose" className="py-20 md:py-28 px-5 sm:px-8">
+      <section id="cose" className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-12 flex flex-col items-center justify-center text-center">
             <h2 className="sr-only">Cos'è LO/OP</h2>
@@ -1020,14 +1217,26 @@ export default function App() {
             </p>
           </div>
 
-          <div className="text-base sm:text-lg text-white/80 leading-relaxed max-w-3xl mx-auto text-center font-normal">
-            <p>
-              LO/OP è un workshop di behaviour change e respirazione. Capisci
-              come funziona un'abitudine, dove intervenire per eliminarla o
-              sostituirla e capisci come regolare il tuo sistema nervoso
-              allenando il respiro. Teoria, dati ed esercizi pratici, con un
-              piano da portare a casa.
-            </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div className="text-base sm:text-lg text-white/80 leading-relaxed font-normal text-center md:text-left">
+              <p>
+                LO/OP è un workshop di behaviour change e respirazione. Capisci
+                come funziona un'abitudine, dove intervenire per eliminarla o
+                sostituirla e capisci come regolare il tuo sistema nervoso
+                allenando il respiro. Teoria, dati ed esercizi pratici, con un
+                piano da portare a casa.
+              </p>
+            </div>
+
+            <div className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#090c10] border border-white/15 shadow-lg">
+              <img
+                src={PHOTO_CONVEGNO_VALE_GABRI}
+                alt="Valentina Palazzo e Gabriele Papparella durante l'intervento al convegno in Fondazione Friuli"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-[50%_55%] group-hover:scale-[1.02] transition-transform duration-500"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -1038,7 +1247,7 @@ export default function App() {
       </div>
 
       {/* Perché Section */}
-      <section id="perche" className="py-20 md:py-28 px-5 sm:px-8">
+      <section id="perche" className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-12">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white mb-4">
@@ -1089,6 +1298,27 @@ export default function App() {
               </p>
             </div>
           </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+            <div className="group relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#090c10] border border-white/10">
+              <img
+                src={PHOTO_CONVEGNO_ANSIA}
+                alt="Convegno in Fondazione Friuli: Gabriele Papparella spiega biochimica del respiro e psicofisiologia davanti alla platea"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
+              />
+            </div>
+            <div className="group relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#090c10] border border-white/10">
+              <img
+                src={PHOTO_WORKSHOP_MOVIMENTO}
+                alt="Workshop LO/OP: sessione pratica di movimento e respirazione in gruppo"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
+              />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1098,7 +1328,135 @@ export default function App() {
       </div>
 
       {/* Provalo adesso - Breathing Sphere Section */}
-      <BreathingSection />
+      <BreathingSection onNavigate={navigate} />
+
+      {/* Animated divider */}
+      <div className="relative w-full h-[1px] bg-white/10 overflow-hidden">
+        <div className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent line-sheen-sweep-delayed" />
+      </div>
+
+      {/* Le prime edizioni - Social Proof Section */}
+      <section
+        id="prime-edizioni"
+        className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8"
+      >
+        <div className="max-w-4xl mx-auto">
+          <div className="mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white">
+              Le prime edizioni
+            </h2>
+          </div>
+
+          {/* 3 key numbers */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 mb-12 pb-12 border-b border-white/10">
+            <div>
+              <div className="font-title tabular-nums text-3xl sm:text-4xl font-bold text-white mb-2">
+                40 persone
+              </div>
+              <p className="text-sm text-white/70 leading-relaxed font-normal">
+                al convegno in Fondazione Friuli
+              </p>
+            </div>
+            <div>
+              <div className="font-title tabular-nums text-3xl sm:text-4xl font-bold text-white mb-2">
+                8 ore
+              </div>
+              <p className="text-sm text-white/70 leading-relaxed font-normal">
+                di workshop in presenza
+              </p>
+            </div>
+            <div>
+              <div className="font-title tabular-nums text-3xl sm:text-4xl font-bold text-white mb-2">
+                gruppi da 10 partecipanti
+              </div>
+              <p className="text-sm text-white/70 leading-relaxed font-normal">
+                gruppo piccolo, lavoro sul caso reale di ognuno
+              </p>
+            </div>
+          </div>
+
+          {/* 4-photo grid */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {EDITION_PHOTOS.map((photo, index) => (
+              <div
+                key={photo.src}
+                className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-[#090c10] border border-white/10"
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className={`w-full h-full object-cover ${
+                    photo.objectPosition || 'object-center'
+                  } group-hover:scale-[1.03] transition-transform duration-500`}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+                <span className="sr-only">Edizione LO/OP {index + 1}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Testimonianze (nascoste finché l'array TESTIMONIALS è vuoto) */}
+          {TESTIMONIALS.length > 0 && (
+            <div className="mt-14 pt-12 border-t border-white/10">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {TESTIMONIALS.map((item, idx) => (
+                  <blockquote
+                    key={`${item.name}-${idx}`}
+                    className="relative overflow-hidden bg-[#090c10]/75 border border-white/10 rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-5"
+                  >
+                    <div className="absolute top-0 left-0 right-0 h-[1.5px] card-specular-edge" />
+                    <p className="text-sm text-white/85 leading-relaxed font-normal">
+                      “{item.quote}”
+                    </p>
+                    <footer className="text-xs text-white/60">
+                      <span className="font-semibold text-white">
+                        {item.name}
+                      </span>
+                      <span aria-hidden="true"> · </span>
+                      <span>{item.role}</span>
+                    </footer>
+                  </blockquote>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Animated divider */}
+      <div className="relative w-full h-[1px] bg-white/10 overflow-hidden">
+        <div className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent line-sheen-sweep" />
+      </div>
+
+      {/* Parlano di noi - Press Strip */}
+      <section
+        id="parlano-di-noi"
+        className="scroll-mt-20 py-14 sm:py-16 px-5 sm:px-8 bg-[#080b0f]/60"
+      >
+        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 md:gap-10">
+          <div className="flex flex-col items-center md:items-start gap-3 shrink-0">
+            <span className="text-xs font-mono uppercase tracking-widest text-white/55">
+              Parlano di noi
+            </span>
+            <img
+              src="/assets/aistudio/Loghi-giornali-1920-_-480-px-12_c858b9a7.webp"
+              alt="Messaggero Veneto"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="h-7 sm:h-9 w-auto object-contain brightness-0 invert opacity-90"
+            />
+          </div>
+
+          <blockquote className="text-base sm:text-lg md:text-xl text-white/85 leading-relaxed font-normal text-center md:text-left text-balance">
+            “Un workshop per «riprogrammare insieme il pilota automatico e
+            costruire un piano per i mesi a seguire»”
+          </blockquote>
+        </div>
+      </section>
 
       {/* Animated divider */}
       <div className="relative w-full h-[1px] bg-white/10 overflow-hidden">
@@ -1136,58 +1494,360 @@ export default function App() {
 
       {/* Animated divider */}
       <div className="relative w-full h-[1px] bg-white/10 overflow-hidden">
-        <div className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent line-sheen-sweep" />
+        <div className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent line-sheen-sweep-delayed" />
       </div>
 
       {/* I prossimi loop Section */}
       <section
-        id="prossimi-loop"
-        className="scroll-mt-16 py-20 md:py-28 px-5 sm:px-8"
+        id="prossimi"
+        className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8"
       >
         <div className="max-w-4xl mx-auto">
-          <div className="mb-12">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white mb-3">
+          <div className="mb-10">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white">
               I prossimi loop
             </h2>
-            <p className="text-base sm:text-lg text-white/70 font-normal max-w-2xl">
-              Scegli il prossimo appuntamento dal vivo o online e riserva il tuo
-              posto.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {UPCOMING_LOOPS.map((event) => (
+          <div className="relative overflow-hidden bg-[#090c10]/85 border border-white/20 rounded-2xl p-7 sm:p-10 md:p-12 shadow-xl">
+            <div className="absolute top-0 left-0 right-0 h-[1.5px] card-specular-edge" />
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-white/60 mb-4">
+              <Calendar className="w-3.5 h-3.5 text-white/75 shrink-0" />
+              <span>COMING SOON</span>
+            </div>
+            <h3 className="text-2xl sm:text-3xl font-semibold text-white mb-4 font-title text-balance">
+              Gennaio 2027 · Milano
+            </h3>
+            <p className="text-base sm:text-lg text-white/80 leading-relaxed font-normal max-w-2xl mb-8">
+              Workshop full day in presenza. Abitudini e respiro, teoria al
+              minimo e lavoro pratico sul tuo caso reale. Posti limitati.
+            </p>
+            <div>
+              <a
+                href="#lista"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('#lista');
+                }}
+                className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white text-black font-medium text-sm tracking-wide border-2 border-white hover:bg-transparent hover:text-white transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+              >
+                Iscriviti alla lista d'attesa
+              </a>
+            </div>
+          </div>
+
+          <p className="text-xs sm:text-sm text-white/60 mt-5 text-center font-normal">
+            Le date escono prima per chi è in lista d'attesa.
+          </p>
+        </div>
+      </section>
+
+      {/* Animated divider */}
+      <div className="relative w-full h-[1px] bg-white/10 overflow-hidden">
+        <div className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent line-sheen-sweep" />
+      </div>
+
+      {/* Tre modi per entrare nel loop Section */}
+      <section id="modi" className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white">
+              Tre modi per entrare nel loop
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {THREE_WAYS.map((way) => (
               <div
-                key={event.href}
-                className="relative group overflow-hidden bg-[#090c10]/75 border border-white/10 hover:border-white/25 rounded-2xl p-7 sm:p-8 flex flex-col justify-between transition-all duration-300"
+                key={way.title}
+                className="relative overflow-hidden bg-[#090c10]/75 border border-white/10 hover:border-white/25 rounded-2xl p-7 flex flex-col justify-start transition-all duration-300"
               >
                 <div className="absolute top-0 left-0 right-0 h-[1.5px] card-specular-edge" />
-                <div>
-                  <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/60 mb-4">
-                    <Calendar className="w-3.5 h-3.5 text-white/70 shrink-0" />
-                    <span className="tabular-nums">{event.date}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{event.format}</span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-semibold text-white mb-6 leading-snug text-balance">
-                    {event.title}
-                  </h3>
+                <div className="text-xs font-mono text-white/55 mb-2">
+                  {way.mode}
                 </div>
-
-                <div>
-                  <a
-                    href={event.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-black font-medium text-sm tracking-wide border-2 border-white hover:bg-transparent hover:text-white transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
-                  >
-                    <span>Registrati qui</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </a>
-                </div>
+                <h3 className="text-lg sm:text-xl font-semibold text-white mb-3">
+                  {way.title}
+                </h3>
+                <p className="text-sm text-white/75 leading-relaxed font-normal">
+                  {way.description}
+                </p>
               </div>
             ))}
           </div>
+
+          <p className="text-sm text-white/70 mt-8 text-center font-normal">
+            Vuoi portare LO/OP nella tua azienda?{' '}
+            <a
+              href="#contatti"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('#contatti');
+              }}
+              className="text-white font-medium underline underline-offset-4 hover:text-white/80 transition-colors"
+            >
+              Scrivici.
+            </a>
+          </p>
+        </div>
+      </section>
+
+      {/* Animated divider */}
+      <div className="relative w-full h-[1px] bg-white/10 overflow-hidden">
+        <div className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent line-sheen-sweep-delayed" />
+      </div>
+
+      {/* Lista d'attesa Section */}
+      <section
+        id="lista"
+        className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8"
+      >
+        <div className="max-w-2xl mx-auto">
+          <div className="mb-10 text-center">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white mb-3">
+              Entra nel prossimo loop
+            </h2>
+            <p className="text-sm sm:text-base text-white/70 font-normal leading-relaxed">
+              Le date escono prima per chi è in lista d'attesa. Ti scriviamo
+              solo per i prossimi appuntamenti e qualche strumento pratico,
+              niente spam.
+            </p>
+          </div>
+
+          {waitlistStatus === 'success' ? (
+            <div className="relative overflow-hidden bg-[#080b0f]/85 border border-white/25 rounded-2xl p-8 sm:p-10 text-center space-y-5">
+              <div className="absolute top-0 left-0 right-0 h-[1.5px] card-specular-edge" />
+              <div className="w-11 h-11 rounded-full border border-white mx-auto flex items-center justify-center">
+                <Check className="w-5 h-5 text-white" />
+              </div>
+              <p className="text-base sm:text-lg font-medium text-white max-w-md mx-auto leading-relaxed">
+                Sei dentro. Ti abbiamo appena scritto: controlla la mail (anche
+                in spam).
+              </p>
+            </div>
+          ) : (
+            <form
+              onSubmit={handleWaitlistSubmit}
+              noValidate
+              className="relative overflow-hidden bg-[#080b0f]/80 border border-white/15 rounded-2xl p-6 sm:p-8 md:p-10 space-y-6"
+            >
+              <div className="absolute top-0 left-0 right-0 h-[1.5px] card-specular-edge" />
+
+              <input type="hidden" name="fonte" value={waitlistSource} />
+              <input
+                type="hidden"
+                name="submittedAt"
+                value={new Date().toISOString()}
+              />
+
+              <div>
+                <label
+                  htmlFor="waitlist-nome"
+                  className="block text-xs text-white/80 mb-2 uppercase tracking-wider font-medium"
+                >
+                  Nome <span className="text-white/40">*</span>
+                </label>
+                <input
+                  id="waitlist-nome"
+                  type="text"
+                  autoComplete="name"
+                  value={waitlistData.nome}
+                  onChange={(e) => {
+                    setWaitlistData({ ...waitlistData, nome: e.target.value });
+                    if (waitlistErrors.nome) {
+                      setWaitlistErrors({ ...waitlistErrors, nome: '' });
+                    }
+                  }}
+                  placeholder="Il tuo nome"
+                  className="w-full bg-[#0a0d12] border border-white/20 focus:border-white rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus-visible:outline-none transition-colors"
+                />
+                {waitlistErrors.nome && (
+                  <p className="text-xs text-white/80 mt-1.5">
+                    {waitlistErrors.nome}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="waitlist-email"
+                  className="block text-xs text-white/80 mb-2 uppercase tracking-wider font-medium"
+                >
+                  Email <span className="text-white/40">*</span>
+                </label>
+                <input
+                  id="waitlist-email"
+                  type="email"
+                  autoComplete="email"
+                  value={waitlistData.email}
+                  onChange={(e) => {
+                    setWaitlistData({ ...waitlistData, email: e.target.value });
+                    if (waitlistErrors.email) {
+                      setWaitlistErrors({ ...waitlistErrors, email: '' });
+                    }
+                  }}
+                  placeholder="nome@dominio.it"
+                  className="w-full bg-[#0a0d12] border border-white/20 focus:border-white rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus-visible:outline-none transition-colors"
+                />
+                {waitlistErrors.email && (
+                  <p className="text-xs text-white/80 mt-1.5">
+                    {waitlistErrors.email}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="waitlist-whatsapp"
+                  className="block text-xs text-white/80 mb-2 uppercase tracking-wider font-medium"
+                >
+                  WhatsApp <span className="text-white/40">(facoltativo)</span>
+                </label>
+                <input
+                  id="waitlist-whatsapp"
+                  type="tel"
+                  autoComplete="tel"
+                  value={waitlistData.whatsapp}
+                  onChange={(e) =>
+                    setWaitlistData({
+                      ...waitlistData,
+                      whatsapp: e.target.value,
+                    })
+                  }
+                  placeholder="+39 3..."
+                  className="w-full bg-[#0a0d12] border border-white/20 focus:border-white rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus-visible:outline-none transition-colors"
+                />
+              </div>
+
+              <fieldset className="space-y-3">
+                <legend className="block text-xs text-white/80 mb-2 uppercase tracking-wider font-medium">
+                  Cosa ti interessa?
+                </legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {WAITLIST_INTERESTS.map((interest) => {
+                    const checked = waitlistData.interessi.includes(interest);
+                    return (
+                      <label
+                        key={interest}
+                        className={`min-h-[44px] flex items-center gap-3 px-4 py-2.5 rounded-xl border text-xs sm:text-sm cursor-pointer transition-colors ${
+                          checked
+                            ? 'bg-white/10 border-white/50 text-white'
+                            : 'bg-[#0a0d12] border-white/15 hover:border-white/35 text-white/80'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleWaitlistInterest(interest)}
+                          className="w-4 h-4 accent-white shrink-0 cursor-pointer"
+                        />
+                        <span className="leading-snug">{interest}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <div>
+                <label
+                  htmlFor="waitlist-abitudine"
+                  className="block text-xs text-white/80 mb-2 uppercase tracking-wider font-medium"
+                >
+                  Quale abitudine vorresti cambiare?{' '}
+                  <span className="text-white/40">(facoltativa)</span>
+                </label>
+                <textarea
+                  id="waitlist-abitudine"
+                  rows={3}
+                  value={waitlistData.abitudine}
+                  onChange={(e) =>
+                    setWaitlistData({
+                      ...waitlistData,
+                      abitudine: e.target.value,
+                    })
+                  }
+                  placeholder="Es. lo smartphone a letto, lo snack delle 16, alzarmi prima…"
+                  className="w-full bg-[#0a0d12] border border-white/20 focus:border-white rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus-visible:outline-none transition-colors resize-y"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-start gap-3 text-xs text-white/75 leading-relaxed cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={waitlistData.consenso}
+                    onChange={(e) => {
+                      setWaitlistData({
+                        ...waitlistData,
+                        consenso: e.target.checked,
+                      });
+                      if (waitlistErrors.consenso) {
+                        setWaitlistErrors({ ...waitlistErrors, consenso: '' });
+                      }
+                    }}
+                    className="mt-0.5 w-4 h-4 accent-white shrink-0 cursor-pointer"
+                  />
+                  <span>
+                    Acconsento a ricevere via email (e WhatsApp, se l'ho
+                    indicato) le date dei prossimi LO/OP e contenuti collegati.
+                    Posso cancellarmi quando voglio.{' '}
+                    <span className="text-white/40">*</span>{' '}
+                    <a
+                      href="/privacy-policy"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate('/privacy-policy');
+                      }}
+                      className="underline underline-offset-2 text-white hover:text-white/80"
+                    >
+                      Informativa privacy
+                    </a>
+                    .
+                  </span>
+                </label>
+                {waitlistErrors.consenso && (
+                  <p className="text-xs text-white/85 mt-2">
+                    {waitlistErrors.consenso}
+                  </p>
+                )}
+              </div>
+
+              {waitlistStatus === 'error' && (
+                <div
+                  role="alert"
+                  className="bg-[#0a0d12] border border-white/30 rounded-xl p-4 text-xs sm:text-sm text-white/85 space-y-2"
+                >
+                  <p>{waitlistErrorMessage}</p>
+                  <p className="text-white/70">
+                    Email di riserva:{' '}
+                    <a
+                      href="mailto:vale.palazzo@gmail.com"
+                      className="font-mono text-white underline underline-offset-2 hover:text-white/80"
+                    >
+                      vale.palazzo@gmail.com
+                    </a>
+                  </p>
+                </div>
+              )}
+
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  disabled={waitlistStatus === 'submitting'}
+                  className="w-full py-3.5 rounded-full bg-white text-black font-semibold text-sm tracking-wide border-2 border-white hover:bg-transparent hover:text-white disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white cursor-pointer"
+                >
+                  {waitlistStatus === 'submitting' ? (
+                    <>
+                      <LoaderCircle className="w-4 h-4 animate-spin" />
+                      <span>Invio in corso...</span>
+                    </>
+                  ) : (
+                    <span>Mettimi in lista</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </section>
 
@@ -1199,7 +1859,7 @@ export default function App() {
       {/* Chi siamo Section */}
       <section
         id="chi-siamo"
-        className="scroll-mt-16 py-20 md:py-28 px-5 sm:px-8"
+        className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8"
       >
         <div className="max-w-4xl mx-auto">
           <div className="mb-12">
@@ -1258,59 +1918,60 @@ export default function App() {
         </div>
       </section>
 
-      {/* Animated divider */}
-      <div className="relative w-full h-[1px] bg-white/10 overflow-hidden">
-        <div className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent line-sheen-sweep" />
-      </div>
-
-      {/* Instagram Video & Posts Section */}
-      <section
-        id="instagram"
-        className="scroll-mt-16 py-20 md:py-28 px-5 sm:px-8"
-      >
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-12">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white mb-3">
-              Video e post da Instagram
-            </h2>
-            <p className="text-base sm:text-lg text-white/70 font-normal max-w-2xl">
-              Pillole pratiche, esercizi di respirazione e spunti di behaviour
-              change direttamente dai nostri profili.
-            </p>
+      {/* Instagram Video & Posts Section (visibile solo se INSTAGRAM_LINKS non è vuoto) */}
+      {INSTAGRAM_LINKS.length > 0 && (
+        <>
+          <div className="relative w-full h-[1px] bg-white/10 overflow-hidden">
+            <div className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent line-sheen-sweep" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {INSTAGRAM_POSTS.map((item) => (
-              <a
-                key={item.url}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="relative group overflow-hidden bg-[#080b0f]/80 border border-white/10 hover:border-white/30 rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
-              >
-                <div className="absolute top-0 left-0 right-0 h-[1.5px] card-specular-edge" />
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 text-xs font-mono text-white/65 min-w-0">
-                    <Instagram className="w-3.5 h-3.5 text-white/75 shrink-0" />
-                    <span className="truncate">{item.author}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="shrink-0">{item.type}</span>
-                  </div>
-                  <ArrowUpRight className="w-4 h-4 text-white/50 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
-                </div>
-
-                <p className="text-base font-medium text-white/90 group-hover:text-white leading-relaxed">
-                  {item.label}
+          <section
+            id="instagram"
+            className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8"
+          >
+            <div className="max-w-4xl mx-auto">
+              <div className="mb-12">
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white mb-3">
+                  Video e post da Instagram
+                </h2>
+                <p className="text-base sm:text-lg text-white/70 font-normal max-w-2xl">
+                  Pillole pratiche, esercizi di respirazione e spunti di
+                  behaviour change direttamente dai nostri profili.
                 </p>
+              </div>
 
-                <span className="text-xs font-medium text-white/60 group-hover:text-white transition-colors">
-                  Apri su Instagram
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {INSTAGRAM_LINKS.map((item) => (
+                  <a
+                    key={item.url}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative group overflow-hidden bg-[#080b0f]/80 border border-white/10 hover:border-white/30 rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+                  >
+                    <div className="absolute top-0 left-0 right-0 h-[1.5px] card-specular-edge" />
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-2 text-xs font-mono text-white/65 min-w-0">
+                        <Instagram className="w-3.5 h-3.5 text-white/75 shrink-0" />
+                        <span className="truncate">{item.profile}</span>
+                      </div>
+                      <ArrowUpRight className="w-4 h-4 text-white/50 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                    </div>
+
+                    <p className="text-base font-medium text-white/90 group-hover:text-white leading-relaxed">
+                      {item.title}
+                    </p>
+
+                    <span className="text-xs font-medium text-white/60 group-hover:text-white transition-colors">
+                      Apri su Instagram
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
+      )}
 
       {/* Animated divider */}
       <div className="relative w-full h-[1px] bg-white/10 overflow-hidden">
@@ -1318,7 +1979,10 @@ export default function App() {
       </div>
 
       {/* Brochure Section */}
-      <section id="brochure" className="py-20 md:py-28 px-5 sm:px-8">
+      <section
+        id="brochure"
+        className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8"
+      >
         <div className="relative overflow-hidden max-w-4xl mx-auto bg-[#080b0f]/80 border border-white/10 rounded-2xl p-8 sm:p-12 text-center">
           <div className="absolute top-0 left-0 right-0 h-[1.5px] card-specular-edge" />
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white mb-8">
@@ -1343,186 +2007,54 @@ export default function App() {
       </div>
 
       {/* Contatti Section */}
-      <section id="contatti" className="py-20 md:py-28 px-5 sm:px-8">
+      <section
+        id="contatti"
+        className="scroll-mt-20 py-20 md:py-28 px-5 sm:px-8"
+      >
         <div className="max-w-2xl mx-auto">
-          <div className="mb-10 text-center">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white mb-3">
-              Scrivici
-            </h2>
-            <p className="text-sm text-white/60 font-normal">
-              Scrivici per ricevere informazioni su posti e disponibilità per i
-              prossimi moduli.
-            </p>
-          </div>
+          <div className="relative overflow-hidden bg-[#080b0f]/80 border border-white/15 rounded-2xl p-8 sm:p-10 text-center space-y-6">
+            <div className="absolute top-0 left-0 right-0 h-[1.5px] card-specular-edge" />
 
-          {isSuccess ? (
-            <div className="relative overflow-hidden bg-[#080b0f]/85 border border-white/20 rounded-2xl p-8 sm:p-10 text-center space-y-5">
-              <div className="absolute top-0 left-0 right-0 h-[1.5px] card-specular-edge" />
-              <div className="w-11 h-11 rounded-full border border-white mx-auto flex items-center justify-center">
-                <Check className="w-5 h-5 text-white" />
-              </div>
-              <h3 className="text-lg font-semibold text-white">
-                Email pronta nel tuo client di posta
-              </h3>
-              <p className="text-sm text-white/75 max-w-md mx-auto leading-relaxed font-normal">
-                Grazie {formData.nome}. Completa l'invio dell'email precompilata
-                verso{' '}
-                <span className="font-mono text-white">
-                  vale.palazzo@gmail.com
-                </span>{' '}
-                dal tuo programma di posta.
+            <div className="space-y-3">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white">
+                Hai domande? Scrivici
+              </h2>
+              <p className="text-sm sm:text-base text-white/65 font-normal">
+                Per richieste dirette, aziende o dubbi pratici scrivici
+                direttamente via email.
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                <a
-                  href={buildMailtoUrl()}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-white/85 transition-colors whitespace-nowrap"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Apri client email</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/30 hover:border-white text-xs text-white transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>
-                    {copiedEmail ? 'Email copiata' : 'Copia email'}
-                  </span>
-                </button>
-              </div>
-              <div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSuccess(false);
-                    setFormData({
-                      nome: '',
-                      email: '',
-                      messaggio: '',
-                    });
-                  }}
-                  className="text-xs text-white/60 hover:text-white underline underline-offset-4 cursor-pointer"
-                >
-                  Compila un nuovo messaggio
-                </button>
-              </div>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-6">
-              <div>
-                <label
-                  htmlFor="contact-nome"
-                  className="block text-xs text-white/80 mb-2 uppercase tracking-wider font-medium"
-                >
-                  Nome e cognome <span className="text-white/40">*</span>
-                </label>
-                <input
-                  id="contact-nome"
-                  type="text"
-                  value={formData.nome}
-                  onChange={(e) => {
-                    setFormData({ ...formData, nome: e.target.value });
-                    if (errors.nome) setErrors({ ...errors, nome: '' });
-                  }}
-                  placeholder="Nome e cognome"
-                  className="w-full bg-[#0a0d12] border border-white/20 focus:border-white rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus-visible:outline-none transition-colors"
-                />
-                {errors.nome && (
-                  <p className="text-xs text-white/80 mt-1.5">{errors.nome}</p>
-                )}
-              </div>
 
-              <div>
-                <label
-                  htmlFor="contact-email"
-                  className="block text-xs text-white/80 mb-2 uppercase tracking-wider font-medium"
-                >
-                  Email <span className="text-white/40">*</span>
-                </label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => {
-                    setFormData({ ...formData, email: e.target.value });
-                    if (errors.email) setErrors({ ...errors, email: '' });
-                  }}
-                  placeholder="nome@dominio.it"
-                  className="w-full bg-[#0a0d12] border border-white/20 focus:border-white rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus-visible:outline-none transition-colors"
-                />
-                {errors.email && (
-                  <p className="text-xs text-white/80 mt-1.5">{errors.email}</p>
-                )}
-              </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <a
+                href="mailto:vale.palazzo@gmail.com"
+                className="font-mono text-sm sm:text-base text-white underline underline-offset-4 hover:text-white/80 transition-colors"
+              >
+                vale.palazzo@gmail.com
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/25 hover:border-white text-xs text-white/80 hover:text-white transition-colors cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>{copiedEmail ? 'Email copiata' : 'Copia email'}</span>
+              </button>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="contact-messaggio"
-                  className="block text-xs text-white/80 mb-2 uppercase tracking-wider font-medium"
-                >
-                  Messaggio{' '}
-                  <span className="text-white/40">(opzionale)</span>
-                </label>
-                <textarea
-                  id="contact-messaggio"
-                  rows={4}
-                  value={formData.messaggio}
-                  onChange={(e) =>
-                    setFormData({ ...formData, messaggio: e.target.value })
-                  }
-                  placeholder="Domande specifiche, obiettivi o moduli di interesse..."
-                  className="w-full bg-[#0a0d12] border border-white/20 focus:border-white rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus-visible:outline-none transition-colors resize-y"
-                />
-              </div>
-
-              <p className="text-xs text-white/70 leading-relaxed pt-1">
-                I dati inseriti verranno usati esclusivamente per rispondere alla
-                tua richiesta, senza marketing o newsletter. Consulta l'
-                <a
-                  href="/privacy-policy"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/privacy-policy');
-                  }}
-                  className="underline underline-offset-2 text-white hover:text-white/80"
-                >
-                  informativa privacy
-                </a>{' '}
-                prima dell'invio.
-              </p>
-
-              <div className="pt-1">
-                <button
-                  type="submit"
-                  className="w-full py-3.5 rounded-full bg-white text-black font-semibold text-sm tracking-wide border-2 border-white hover:bg-transparent hover:text-white transition-all duration-200 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white cursor-pointer"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Invia</span>
-                </button>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 pt-2 text-xs text-white/55">
-                <span>
-                  Oppure scrivi direttamente a{' '}
-                  <a
-                    href="mailto:vale.palazzo@gmail.com"
-                    className="font-mono text-white/80 hover:text-white underline underline-offset-2"
-                  >
-                    vale.palazzo@gmail.com
-                  </a>
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/20 hover:border-white/50 text-white/75 hover:text-white transition-colors cursor-pointer"
-                >
-                  <Copy className="w-3 h-3" />
-                  <span>{copiedEmail ? 'Copiata' : 'Copia email'}</span>
-                </button>
-              </div>
-            </form>
-          )}
+            <div className="pt-2">
+              <a
+                href="#lista"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('#lista');
+                }}
+                className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white text-black font-semibold text-sm tracking-wide border-2 border-white hover:bg-transparent hover:text-white transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+              >
+                Oppure iscriviti al LO/OP
+              </a>
+            </div>
+          </div>
         </div>
       </section>
         </>

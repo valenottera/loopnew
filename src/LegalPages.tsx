@@ -124,29 +124,31 @@ function TermsContent() {
 
       <section className="space-y-3">
         <h2 className="text-lg sm:text-xl font-semibold text-white">
-          2. Utilizzo del modulo di contatto
+          2. Lista d'attesa e contatti diretti
         </h2>
         <p>
-          L'utente può utilizzare il modulo per richiedere informazioni sulle
-          attività di LO/OP, inserendo nome e cognome, indirizzo email e un
-          messaggio opzionale. Il modulo prepara l'invio diretto tramite il
-          client di posta elettronica dell'utente verso{' '}
+          Il sito mette a disposizione il modulo di iscrizione alla lista
+          d'attesa dei prossimi appuntamenti LO/OP (
+          <span className="font-mono text-xs sm:text-sm text-white">
+            #lista
+          </span>
+          ) e i riferimenti email diretti nella sezione{' '}
+          <span className="font-mono text-xs sm:text-sm text-white">
+            #contatti
+          </span>{' '}
+          (
           <a
             href="mailto:vale.palazzo@gmail.com"
             className="text-white underline underline-offset-4 hover:text-white/80 font-mono text-xs sm:text-sm"
           >
             vale.palazzo@gmail.com
           </a>
-          .
+          ).
         </p>
         <p>
-          L'invio della richiesta non comporta alcun obbligo di acquisto,
-          iscrizione o partecipazione a eventi e non costituisce una
-          prenotazione.
-        </p>
-        <p>
-          I dati forniti vengono utilizzati esclusivamente per rispondere alla
-          richiesta e ricontattare l'utente in relazione alla stessa.
+          L'iscrizione alla lista d'attesa o l'invio di una richiesta via email
+          non comportano alcun obbligo di acquisto o partecipazione e non
+          costituiscono una prenotazione vincolante.
         </p>
       </section>
 
@@ -267,7 +269,7 @@ function PrivacyContent() {
       <header className="border-b border-white/10 pb-6 space-y-3">
         <div className="flex items-center gap-2 text-xs font-mono text-white/50">
           <Shield className="w-3.5 h-3.5" />
-          <span>Ultimo aggiornamento: 20 novembre 2026</span>
+          <span>Ultimo aggiornamento: 13 dicembre 2026</span>
         </div>
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white font-title text-balance">
           Informativa sul trattamento dei dati personali
@@ -316,26 +318,46 @@ function PrivacyContent() {
 
       <section className="space-y-3">
         <h2 className="text-lg sm:text-xl font-semibold text-white">
-          2. Dati personali raccolti e modalità di invio
+          2. Dati personali raccolti
         </h2>
-        <p>
-          Attraverso il modulo di contatto presente sul sito vengono raccolti
-          esclusivamente i seguenti dati personali:
-        </p>
-        <ul className="list-disc pl-5 space-y-1.5 text-white/80">
-          <li>Nome e cognome;</li>
-          <li>Indirizzo email;</li>
-          <li>Contenuto del messaggio inviato volontariamente dall'utente.</li>
-        </ul>
-        <p>
-          Il sito non memorizza tali dati su un proprio database né li trasmette
-          a servizi terzi di raccolta moduli: il modulo precompila l'email
-          direttamente nel client di posta dell'utente verso{' '}
-          <span className="font-mono text-xs sm:text-sm text-white">
-            vale.palazzo@gmail.com
-          </span>
-          . Non vengono richiesti dati ulteriori né dati relativi alla salute.
-        </p>
+        <div className="space-y-3">
+          <p className="font-medium text-white">
+            a) Modulo di iscrizione alla lista d'attesa ("Entra nel prossimo
+            loop")
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5 text-white/80">
+            <li>Nome (obbligatorio);</li>
+            <li>Indirizzo email (obbligatorio);</li>
+            <li>Numero di telefono WhatsApp (facoltativo);</li>
+            <li>
+              Formati di interesse selezionati (workshop di un giorno, ritiro di
+              un weekend, mentorship online, LO/OP per aziende);
+            </li>
+            <li>
+              Eventuale abitudine che l'utente desidera modificare
+              (facoltativa);
+            </li>
+            <li>
+              Data e ora di invio e parametro di provenienza del link di
+              accesso (es. parametro <span className="font-mono">?src=</span>{' '}
+              oppure "diretto").
+            </li>
+          </ul>
+        </div>
+        <div className="space-y-3 pt-2">
+          <p className="font-medium text-white">
+            b) Richieste dirette via email ("Hai domande? Scrivici")
+          </p>
+          <p>
+            Il sito indica inoltre l'indirizzo email diretto{' '}
+            <span className="font-mono text-xs sm:text-sm text-white">
+              vale.palazzo@gmail.com
+            </span>{' '}
+            per eventuali domande o richieste aziendali inviate volontariamente
+            dall'utente dal proprio programma di posta. Non vengono richiesti
+            dati appartenenti a categorie particolari (es. dati sanitari).
+          </p>
+        </div>
       </section>
 
       <section className="space-y-3">
@@ -343,29 +365,61 @@ function PrivacyContent() {
           3. Finalità e base giuridica del trattamento
         </h2>
         <p>
-          I dati personali ricevuti via email vengono trattati esclusivamente
-          per rispondere alle richieste ricevute tramite il sito.
+          <strong>Lista d'attesa:</strong> i dati conferiti nel modulo lista
+          d'attesa sono trattati, previo{' '}
+          <strong>consenso esplicito e facoltativo</strong> espresso tramite
+          l'apposita casella non preselezionata (art. 6, par. 1, lett. a del
+          GDPR), esclusivamente per:
+        </p>
+        <ul className="list-disc pl-5 space-y-1.5 text-white/80">
+          <li>
+            Inviare all'indirizzo email indicato la conferma di iscrizione con il
+            link al PDF introduttivo del workbook sul loop delle abitudini;
+          </li>
+          <li>
+            Comunicare in anteprima le date e le modalità di iscrizione dei
+            prossimi workshop, ritiri, percorsi di mentorship ed eventi LO/OP;
+          </li>
+          <li>
+            Inviare eventuali contenuti pratici e strumenti collegati ai percorsi
+            LO/OP.
+          </li>
+        </ul>
+        <p>
+          <strong>Uso di WhatsApp:</strong> qualora l'utente scelga
+          volontariamente di inserire il proprio numero di WhatsApp e presti il
+          consenso, il numero potrà essere utilizzato esclusivamente per
+          inviare comunicazioni sulle date dei prossimi LO/OP e aggiornamenti
+          collegati. Il mancato inserimento del numero WhatsApp non impedisce
+          l'iscrizione alla lista d'attesa via email.
         </p>
         <p>
-          La base giuridica del trattamento è costituita dall'esecuzione di
-          misure precontrattuali adottate su richiesta dell'interessato, ai
-          sensi dell'art. 6, par. 1, lett. b) del GDPR.
-        </p>
-        <p>
-          I dati non vengono utilizzati per finalità di marketing, newsletter,
-          profilazione o comunicazioni promozionali non richieste.
+          <strong>Richieste dirette via email:</strong> i dati inviati
+          spontaneamente dall'utente via email sono trattati esclusivamente per
+          rispondere alle richieste ricevute (esecuzione di misure
+          precontrattuali su richiesta dell'interessato, art. 6, par. 1, lett. b
+          del GDPR), senza finalità di marketing o newsletter.
         </p>
       </section>
 
       <section className="space-y-3">
         <h2 className="text-lg sm:text-xl font-semibold text-white">
-          4. Modalità di trattamento
+          4. Modalità di trattamento e strumenti utilizzati
         </h2>
         <p>
-          I dati personali sono trattati con strumenti informatici e telematici,
+          I dati personali sono trattati con strumenti informatici e telematici
           secondo principi di liceità, correttezza, trasparenza e
-          minimizzazione, adottando misure adeguate a proteggerli da accessi
-          non autorizzati, perdita o divulgazione.
+          minimizzazione, adottando misure tecniche e organizzative adeguate
+          alla protezione dei dati.
+        </p>
+        <p>
+          Le iscrizioni alla lista d'attesa vengono inviate tramite una Web App
+          Google Apps Script configurata dal Titolare, registrate in un foglio
+          di calcolo su Google Sheets e gestite tramite Gmail / Google Workspace
+          per l'invio dell'email di conferma e delle comunicazioni previste.
+          Qualora l'utente abbia indicato il proprio numero WhatsApp, l'invio
+          degli aggiornamenti su tale canale avviene tramite la piattaforma
+          WhatsApp (WhatsApp Ireland Limited / Meta).
         </p>
       </section>
 
@@ -374,41 +428,65 @@ function PrivacyContent() {
           5. Conservazione dei dati
         </h2>
         <p>
-          Le richieste ricevute e i relativi dati di contatto vengono conservati
-          per un periodo massimo di <strong>12 mesi</strong> dalla ricezione,
-          salvo che un'ulteriore conservazione sia necessaria per adempiere a
-          obblighi di legge o tutelare i diritti del titolare.
+          <strong>Lista d'attesa:</strong> i dati raccolti per la lista d'attesa
+          vengono conservati fino alla revoca del consenso o alla richiesta di
+          cancellazione da parte dell'utente, e comunque per un periodo massimo
+          di <strong>24 mesi</strong> dall'iscrizione o dall'ultima interazione
+          utile con le comunicazioni LO/OP.
+        </p>
+        <p>
+          <strong>Richieste di contatto diretto via email:</strong> le richieste
+          ricevute via email e i relativi dati vengono conservati per un periodo
+          massimo di <strong>12 mesi</strong> dalla ricezione, salvo ulteriori
+          obblighi di legge o necessità di tutela dei diritti del titolare.
         </p>
       </section>
 
       <section className="space-y-3">
         <h2 className="text-lg sm:text-xl font-semibold text-white">
-          6. Comunicazione dei dati a terzi
+          6. Comunicazione dei dati a terzi e trasferimenti
         </h2>
-        <p>I dati personali non vengono venduti né diffusi.</p>
         <p>
-          I messaggi inviati tramite il client di posta vengono gestiti tramite
-          il fornitore di posta elettronica utilizzato dal titolare per
-          ricevere e rispondere alle email e possono essere comunicati alle
-          autorità competenti nei soli casi previsti dalla legge.
+          I dati personali non vengono venduti, ceduti a terzi per finalità
+          commerciali autonome né diffusi.
+        </p>
+        <p>
+          I dati possono essere trattati tramite i fornitori tecnici utilizzati
+          dal Titolare per la gestione della posta elettronica e dell'archivio
+          della lista d'attesa (Google Workspace / Google LLC, e WhatsApp solo
+          se il numero è stato fornito dall'utente), nonché comunicati alle
+          autorità competenti nei soli casi previsti dalla legge. Eventuali
+          trasferimenti di dati verso Paesi terzi da parte di tali fornitori
+          avvengono sulla base dei meccanismi e delle garanzie previste dalla
+          normativa europea applicabile (es. Clausole Contrattuali Standard o
+          decisioni di adeguatezza).
         </p>
       </section>
 
       <section className="space-y-3">
         <h2 className="text-lg sm:text-xl font-semibold text-white">
-          7. Diritti dell'interessato
+          7. Revoca del consenso, cancellazione e diritti dell'interessato
         </h2>
         <p>
-          L'utente può esercitare in qualsiasi momento i diritti previsti dagli
-          artt. 15-22 del GDPR (accesso, rettifica, cancellazione, limitazione,
-          opposizione e portabilità nei casi applicabili), scrivendo a{' '}
+          L'utente può{' '}
+          <strong>revocare il consenso e cancellarsi dalla lista d'attesa</strong>{' '}
+          in qualsiasi momento, senza pregiudicare la liceità del trattamento
+          basato sul consenso prima della revoca, scrivendo a{' '}
           <a
             href="mailto:vale.palazzo@gmail.com"
             className="text-white underline underline-offset-4 hover:text-white/80 font-mono text-xs sm:text-sm"
           >
             vale.palazzo@gmail.com
-          </a>
-          .
+          </a>{' '}
+          con oggetto "Cancellazione lista d'attesa" oppure rispondendo a
+          qualsiasi email o messaggio WhatsApp ricevuto. La rimozione viene
+          eseguita nel più breve tempo possibile.
+        </p>
+        <p>
+          Allo stesso indirizzo è possibile esercitare in qualsiasi momento i
+          diritti previsti dagli artt. 15-22 del GDPR (accesso, rettifica,
+          cancellazione, limitazione, opposizione e portabilità nei casi
+          applicabili).
         </p>
         <p>
           L'interessato ha inoltre diritto di proporre reclamo al Garante per la
@@ -430,9 +508,10 @@ function PrivacyContent() {
           8. Natura del conferimento dei dati
         </h2>
         <p>
-          Il conferimento dei dati richiesti è facoltativo, ma necessario per
-          poter gestire la richiesta e rispondere all'utente. Il mancato
-          conferimento comporta l'impossibilità di dare seguito alla richiesta.
+          Il conferimento dei dati è facoltativo. Per la lista d'attesa, il
+          mancato inserimento di nome, email o del consenso espresso impedisce di
+          ricevere il materiale del workbook e gli aggiornamenti sulle nuove
+          date; il numero WhatsApp e l'abitudine da modificare sono facoltativi.
         </p>
       </section>
 
